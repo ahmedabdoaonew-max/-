@@ -528,6 +528,29 @@
                         <button type="submit" class="form-submit">حفظ الإعدادات</button>
                     </form>
                 </div>
+
+                <div class="auth-card" style="max-width:500px;margin-top:24px;">
+                    <h3 style="margin-bottom:6px;">☁️ ربط Cloudinary (رفع الصور والفيديو)</h3>
+                    <p style="font-size:0.85rem;opacity:.8;margin-bottom:14px;">الحالة: <strong id="cldStatus">...</strong></p>
+                    <form onsubmit="saveCloudinarySettings(event)">
+                        <div class="form-group">
+                            <label>Cloud Name</label>
+                            <input type="text" id="cldCloudName" placeholder="مثال: dxyz12abc" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>Upload Preset (من نوع Unsigned)</label>
+                            <input type="text" id="cldPreset" placeholder="مثال: academy_unsigned" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label>اسم الفولدر داخل Cloudinary (اختياري)</label>
+                            <input type="text" id="cldFolder" placeholder="academy" autocomplete="off">
+                        </div>
+                        <button type="submit" class="form-submit">حفظ ربط Cloudinary</button>
+                        <button type="button" class="form-submit" style="margin-top:8px;background:#0f766e;" onclick="testCloudinary()">اختبار الربط</button>
+                        <p id="cldTestResult" style="margin-top:10px;font-size:0.9rem;"></p>
+                    </form>
+                    <p style="font-size:0.78rem;opacity:.7;margin-top:12px;">لا تكتب API Secret هنا أبداً — الرفع بيشتغل بالـ Unsigned Preset بس.</p>
+                </div>
             </div>
         </main>
     </div>
@@ -684,6 +707,8 @@
     <script src="js/lecture-groups.js?v=1"></script>
     <script src="js/books.js?v=1"></script>
     <script src="js/psych-doctors.js?v=1"></script>
-    <script src="js/admin.js?v=6"></script>
+    <script src="js/cloudinary-config.js"></script>
+    <script src="js/cloudinary.js?v=1"></script>
+    <script src="js/admin.js?v=7"></script>
 </body>
 </html>
