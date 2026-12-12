@@ -2332,17 +2332,23 @@ button, input, select, textarea {
 }
 .faq-question i { transition: transform 0.3s; color: var(--primary-blue); flex-shrink: 0; }
 .faq-item.open .faq-question i { transform: rotate(180deg); }
+/* الإجابة: بدون أنيميشن ارتفاع (max-height) — تحريك الارتفاع كان بيغيّر طول الصفحة كل فريم
+   فيعيد رسم طبقات الخلفية الضخمة (النجوم/التدرج) ويسبب التعليق. دلوقتي الفتح لحظي مع fade خفيف. */
 .faq-answer {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.35s ease, padding 0.35s ease;
+    display: none;
+    max-height: none !important;
     padding: 0 20px;
     color: var(--text-muted);
     line-height: 1.8;
 }
 .faq-item.open .faq-answer {
-    max-height: 2000px;
+    display: block;
     padding: 0 20px 18px;
+    animation: faqFade .2s ease-out;
+}
+@keyframes faqFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
 /* تحسين لوحة الأدمن */
@@ -3429,3 +3435,15 @@ body::after {
     box-shadow: var(--shadow-hover);
 }
 
+/* ===== أداء الجوال: تخفيف الطبقات الضخمة اللي بتسبب التعليق ===== */
+@media (max-width: 768px) {
+    /* النجوم: ثابتة بدل وميض مستمر على طبقة بطول الصفحة كلها */
+    body::after { animation: none !important; opacity: .9; }
+    /* الهيدر: بدون blur (أثقل عنصر أثناء التمرير) مع خلفية معتّمة */
+    .header {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        background: rgba(255, 255, 255, 0.97) !important;
+    }
+    .faq-item { transition: none !important; }
+}
