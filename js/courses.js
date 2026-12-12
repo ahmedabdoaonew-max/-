@@ -718,26 +718,15 @@ function initFAQ() {
         if (!btn || !section.contains(btn)) return;
 
         var item = btn.closest('.faq-item');
-        var answer = item.querySelector('.faq-answer');
         var wasOpen = item.classList.contains('open');
 
         // اقفل باقي الأسئلة المفتوحة
         section.querySelectorAll('.faq-item.open').forEach(function (openItem) {
-            if (openItem !== item) {
-                openItem.classList.remove('open');
-                var openAnswer = openItem.querySelector('.faq-answer');
-                if (openAnswer) openAnswer.style.maxHeight = '0px';
-            }
+            if (openItem !== item) openItem.classList.remove('open');
         });
 
-        if (wasOpen) {
-            item.classList.remove('open');
-            answer.style.maxHeight = '0px';
-        } else {
-            item.classList.add('open');
-            // نحسب الارتفاع الحقيقي للنص عشان الإجابة متتقطعش لو طويلة
-            answer.style.maxHeight = (answer.scrollHeight + 20) + 'px';
-        }
+        // فتح/قفل بالكلاس فقط (الإظهار والإخفاء من CSS) — بدون حساب ارتفاعات
+        item.classList.toggle('open', !wasOpen);
     });
 }
 
