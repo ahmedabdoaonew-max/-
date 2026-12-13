@@ -3554,62 +3554,27 @@ body::after {
     .doctor-card .doctor-photo-placeholder { width: 70%; }
 }
 
-/* ========== إطار مضيء متحرك (أزرق/أبيض) حول كارت الدكتور كله ========== */
-@property --frame-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-}
-
-@keyframes doctorFrameSpin { to { --frame-angle: 360deg; } }
-@keyframes doctorCardGlow {
-    0%, 100% { box-shadow: 0 6px 18px rgba(20, 60, 140, .12), 0 0 10px rgba(30, 107, 255, .25); }
-    50%      { box-shadow: 0 8px 24px rgba(20, 60, 140, .18), 0 0 26px rgba(60, 140, 255, .55); }
-}
-
+/* ========== ظل أزرق مضيء ثابت حول كارت الدكتور (من غير حركة) ========== */
 .doctor-card.doctor-glow {
-    position: relative;
-    border-color: transparent;
-    animation: glassFadeIn .55s ease both, doctorCardGlow 2.6s ease-in-out infinite;
+    border-color: rgba(30, 107, 255, .28);
+    box-shadow:
+        0 0 0 1px rgba(30, 107, 255, .12),
+        0 8px 24px rgba(30, 107, 255, .22),
+        0 0 36px rgba(70, 150, 255, .22);
 }
 
-.doctor-card.doctor-glow:hover { animation-play-state: paused; }
-
-.doctor-card.doctor-glow::before {
-    content: '';
-    position: absolute;
-    inset: -1.5px;
-    padding: 3px;
-    border-radius: inherit;
-    pointer-events: none;
-    /* خط شعاع لامع بيلف + مسار أزرق خافت ثابت */
-    background:
-        conic-gradient(from var(--frame-angle),
-            rgba(30, 107, 255, 0) 0deg,
-            #1e6bff 40deg,
-            #9fd4ff 75deg,
-            #ffffff 95deg,
-            #9fd4ff 115deg,
-            #1e6bff 150deg,
-            rgba(30, 107, 255, 0) 210deg,
-            rgba(30, 107, 255, 0) 360deg),
-        linear-gradient(rgba(30, 107, 255, .28), rgba(30, 107, 255, .28));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation: doctorFrameSpin 3.2s linear infinite;
+.doctor-card.doctor-glow:hover {
+    border-color: rgba(30, 107, 255, .45);
+    box-shadow:
+        0 0 0 1px rgba(30, 107, 255, .2),
+        0 12px 30px rgba(30, 107, 255, .3),
+        0 0 44px rgba(70, 150, 255, .3);
 }
 
-/* صورة الدكتور: حلقة بيضاء نظيفة بدل الإطار القديم */
 .doctor-card.doctor-glow .doctor-photo,
 .doctor-card.doctor-glow .doctor-photo-placeholder {
     border: 3px solid #fff;
-    box-shadow: 0 0 0 2px rgba(30, 107, 255, .35), 0 6px 16px rgba(0, 0, 0, .15);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .doctor-card.doctor-glow,
-    .doctor-card.doctor-glow::before { animation: none; }
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
 }
 
 /* ========== قسم الأطباء في الصفحة الرئيسية (قبل فيديو التعريف) ========== */
