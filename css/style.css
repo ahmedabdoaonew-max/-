@@ -3447,3 +3447,50 @@ body::after {
     }
     .faq-item { transition: none !important; }
 }
+
+/* ========== إصلاح ظهور النصوص في لوحة الأدمن (الوضع الداكن) ========== */
+.admin-layout .form-group label,
+.admin-layout label,
+.admin-layout .form-group > label {
+    color: var(--admin-text) !important;
+}
+
+.admin-layout .form-group input,
+.admin-layout .form-group select,
+.admin-layout .form-group textarea,
+.admin-layout input[type="text"],
+.admin-layout input[type="number"],
+.admin-layout input[type="url"],
+.admin-layout input[type="email"],
+.admin-layout input[type="password"],
+.admin-layout select,
+.admin-layout textarea {
+    background: var(--admin-panel-2) !important;
+    color: var(--admin-text) !important;
+    border: 1px solid var(--admin-border) !important;
+    -webkit-text-fill-color: var(--admin-text);
+}
+
+.admin-layout input::placeholder,
+.admin-layout textarea::placeholder {
+    color: var(--admin-text-muted) !important;
+    opacity: 1;
+}
+
+.admin-layout details > summary,
+.admin-layout details > summary span {
+    color: var(--admin-text);
+}
+
+/* زر الحذف داخل كروت الأطباء وغيرها */
+.admin-layout summary .btn-outline {
+    color: #e05656 !important;
+    border-color: #e05656 !important;
+    background: transparent !important;
+}
+
+/* أزرار "رفع من الجهاز" (Cloudinary) */
+.admin-layout .cld-upload-btn,
+.admin-layout button[type="button"].btn-primary {
+    color: #fff;
+}
