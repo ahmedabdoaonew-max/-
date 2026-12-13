@@ -42,7 +42,7 @@
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=12">
 
     <!-- ====== Schema.org JSON-LD — Brand SEO (منظمة تعليمية + موقع) ====== -->
     <script type="application/ld+json">
@@ -266,6 +266,9 @@
                     <a href="clinical-vignettes.html" class="cv-btn cv-btn-sm" style="background:linear-gradient(135deg, #0f766e, #14b8a6);color:white;">
                         <i class="fas fa-stethoscope"></i> حالات سريرية – تدريب توعوي
                     </a>
+                    <a href="books.html" class="cv-btn cv-btn-sm" style="background:linear-gradient(135deg, #1B4B8C, #0f2d5c);color:white;border:1px solid var(--gold);">
+                        <i class="fas fa-book"></i> عرض الكتب التعليمية
+                    </a>
                     
                 </div>
             </div>
@@ -275,6 +278,16 @@
     <div class="gold-divider"></div>
 
     <!-- التحقق من الشهادة سري: عبر verify.html فقط (غير ظاهر للعامة) -->
+
+    <!-- أطباء جلستك النفسية (قبل فيديو التعريف) — بتتدار من لوحة التحكم -->
+    <section class="home-doctors-section" id="homeDoctorsSection">
+        <div class="section-header">
+            <h2>أطباء جلستك النفسية</h2>
+        </div>
+        <div id="psychDoctorsGrid" class="psych-grid" data-home="1"></div>
+    </section>
+
+    <div class="gold-divider"></div>
 
     <!-- فيديو تعريفي بصورة مصغرة -->
     <section class="home-video-section">
@@ -296,12 +309,13 @@
 
 
 
-    <section style="padding:40px 20px;text-align:center;">
-        <h2 style="color:var(--primary-dark);margin-bottom:8px;">المكتبة التعليمية</h2>
-        <p style="color:var(--text-muted);max-width:560px;margin:0 auto 18px;">تصفّح الكتب التعليمية المتاحة واطلب نسختك الآن.</p>
-        <a href="books.html" class="btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:30px;">
-            <i class="fas fa-book"></i> عرض الكتب التعليمية
-        </a>
+    <section class="discover-section">
+        <div class="discover-ring">
+            <a href="psych-session.html" id="discoverDoctorsBtn" class="discover-btn">
+                <i class="fas fa-user-doctor"></i>
+                <span class="discover-text">اكتشف جميع أخصائيي وأطباء الصحة النفسية</span>
+            </a>
+        </div>
     </section>
 
     <div class="gold-divider"></div>
@@ -444,7 +458,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
-    <script src="js/app.js?v=7"></script>
+    <script src="js/app.js?v=8"></script>
     <script src="js/auth.js?v=6"></script>
     <script src="js/notifications.js?v=1"></script>
     <script src="js/courses.js?v=7"></script>
@@ -452,5 +466,6 @@
     <script src="js/payments.js?v=6"></script>
     <script src="js/certificates-seed.js"></script>
     <script src="js/certificates.js?v=6"></script>
+    <script src="js/psych-doctors.js?v=3"></script>
 </body>
 </html>

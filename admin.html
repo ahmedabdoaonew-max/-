@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
     <title>لوحة التحكم | الأكاديمية الدولية</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
     <div class="admin-layout">
@@ -525,6 +525,14 @@
                             <label>البريد الإلكتروني للتواصل</label>
                             <input type="email" id="settingEmail" placeholder="info@...">
                         </div>
+                        <div class="form-group">
+                            <label>نص زر "اكتشف الأخصائيين" في الصفحة الرئيسية</label>
+                            <input type="text" id="settingDiscoverText" placeholder="اكتشف جميع أخصائيي وأطباء الصحة النفسية">
+                        </div>
+                        <div class="form-group">
+                            <label>رابط زر "اكتشف الأخصائيين" (اتركه فارغاً لصفحة الأطباء)</label>
+                            <input type="text" id="settingDiscoverUrl" placeholder="psych-session.html">
+                        </div>
                         <button type="submit" class="form-submit">حفظ الإعدادات</button>
                     </form>
                 </div>
@@ -700,7 +708,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
-    <script src="js/app.js?v=7"></script>
+    <script src="js/app.js?v=8"></script>
     <script src="js/auth.js?v=6"></script>
     <script src="js/certificates-seed.js"></script>
     <script src="js/certificates.js?v=6"></script>
@@ -709,6 +717,6 @@
     <script src="js/psych-doctors.js?v=3"></script>
     <script src="js/cloudinary-config.js"></script>
     <script src="js/cloudinary.js?v=1"></script>
-    <script src="js/admin.js?v=7"></script>
+    <script src="js/admin.js?v=8"></script>
 </body>
 </html>
