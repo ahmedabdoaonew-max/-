@@ -3494,3 +3494,141 @@ body::after {
 .admin-layout button[type="button"].btn-primary {
     color: #fff;
 }
+
+/* ========== أطباء جلستك النفسية — عدد في الصف + شكل الصورة (تلقائي المقاسات) ========== */
+.psych-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1200px;
+}
+
+.psych-grid > p { width: 100%; }
+
+.doctor-card {
+    --cols-d: 4;
+    --cols-m: 2;
+    --gap: 20px;
+    --cols: var(--cols-d);
+    box-sizing: border-box;
+    width: calc((100% - var(--gap) * (var(--cols) - 1)) / var(--cols));
+    min-width: 0;
+    container-type: inline-size;
+    padding: 5cqw;
+    padding: 6% 4%;
+}
+
+@media (max-width: 640px) {
+    .psych-grid { gap: 12px; padding: 0 12px; }
+    .doctor-card { --gap: 12px; --cols: var(--cols-m); }
+}
+
+/* مقاسات تلقائية حسب عرض الكارت */
+.doctor-card .doctor-photo,
+.doctor-card .doctor-photo-placeholder {
+    width: 70cqw;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    font-size: clamp(1.4rem, 20cqw, 3.5rem);
+}
+
+.doctor-card.doctor-shape-circle .doctor-photo,
+.doctor-card.doctor-shape-circle .doctor-photo-placeholder { border-radius: 50%; }
+
+.doctor-card.doctor-shape-square .doctor-photo,
+.doctor-card.doctor-shape-square .doctor-photo-placeholder { border-radius: 14px; }
+
+.doctor-card .doctor-name { font-size: clamp(0.85rem, 7cqw, 1.2rem); }
+.doctor-card .doctor-role { font-size: clamp(0.7rem, 5cqw, 0.9rem); }
+.doctor-card .doctor-whatsapp-btn {
+    font-size: clamp(0.7rem, 5.5cqw, 0.95rem);
+    padding: 2.5cqw 4cqw;
+    gap: 6px;
+}
+
+@supports not (width: 1cqw) {
+    .doctor-card .doctor-photo,
+    .doctor-card .doctor-photo-placeholder { width: 70%; }
+}
+
+/* ========== إطار مضيء متحرك (أزرق/أبيض) حول صورة الدكتور — يتبع الشكل ========== */
+@property --frame-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes doctorFrameSpin {
+    to { --frame-angle: 360deg; }
+}
+
+@keyframes doctorFramePulse {
+    0%, 100% { opacity: .55; }
+    50%      { opacity: .95; }
+}
+
+.doctor-card .doctor-frame {
+    --fr: 50%;
+    --thick: clamp(3px, 2.2cqw, 6px);
+    position: relative;
+    width: 70cqw;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    padding: var(--thick);
+    box-sizing: border-box;
+    border-radius: var(--fr);
+    background: conic-gradient(from var(--frame-angle),
+        #1e6bff, #ffffff, #4aa3ff, #ffffff, #0b3d91, #ffffff, #1e6bff);
+    animation: doctorFrameSpin 3.5s linear infinite;
+    isolation: isolate;
+}
+
+.doctor-card.doctor-shape-square .doctor-frame { --fr: 18px; }
+
+/* الوهج الخارجي */
+.doctor-card .doctor-frame::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: inherit;
+    filter: blur(10px);
+    z-index: -1;
+    animation: doctorFramePulse 2.2s ease-in-out infinite;
+}
+
+.doctor-card .doctor-frame .doctor-photo,
+.doctor-card .doctor-frame .doctor-photo-placeholder {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    border: 3px solid #fff;
+    box-sizing: border-box;
+    border-radius: calc(var(--fr) - 2px);
+    display: block;
+}
+
+.doctor-card .doctor-frame .doctor-photo-placeholder {
+    display: flex;
+}
+
+.doctor-card.doctor-shape-circle .doctor-frame .doctor-photo,
+.doctor-card.doctor-shape-circle .doctor-frame .doctor-photo-placeholder { border-radius: 50%; }
+.doctor-card.doctor-shape-square .doctor-frame .doctor-photo,
+.doctor-card.doctor-shape-square .doctor-frame .doctor-photo-placeholder { border-radius: 14px; }
+
+/* بدون إطار مضيء */
+.doctor-card .doctor-frame.no-glow {
+    background: var(--gold, #c9a227);
+    animation: none;
+}
+.doctor-card .doctor-frame.no-glow::before { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .doctor-card .doctor-frame,
+    .doctor-card .doctor-frame::before { animation: none; }
+}
