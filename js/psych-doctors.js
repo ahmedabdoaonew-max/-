@@ -7,10 +7,17 @@
 /* ================= الواجهة العامة (psych-session.html) ================= */
 let psychDoctorsState = { list: [] };
 
-async function psychFetchPublicList() {
+// مكان ظهور الدكتور: both = الاتنين | home = الرئيسية فقط | page = صفحة اكتشف الأخصائيين فقط | hidden = مخفي
+function psychPlacementOf(d) {
+    if (d.active === false) return 'hidden';
+    return ['both', 'home', 'page', 'hidden'].includes(d.placement) ? d.placement : 'both';
+}
+
+async function psychFetchPublicList(isHome) {
     const snap = await db.collection('psychDoctors').get();
+    const allowed = isHome ? ['both', 'home'] : ['both', 'page'];
     return snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .filter(d => d.active !== false)
+        .filter(d => allowed.includes(psychPlacementOf(d)))
         .sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
@@ -19,7 +26,7 @@ async function psychInitPublic() {
     if (!grid) return;
     grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:var(--text-muted);"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</p>';
     try {
-        psychDoctorsState.list = await psychFetchPublicList();
+        psychDoctorsState.list = await psychFetchPublicList(!!grid.dataset.home);
     } catch (e) {
         console.error(e);
         grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:var(--text-muted);">تعذّر تحميل بيانات الأطباء حالياً.</p>';
@@ -88,12 +95,21 @@ async function renderAdminPsychDoctors() {
 
 function psychLayoutFields(d) {
     d = d || {};
+    const pl = psychPlacementOf(d);
     const cd = psychClamp(d.perRowDesktop, 1, 6, 4);
     const cm = psychClamp(d.perRowMobile, 1, 3, 2);
     const shape = d.shape === 'square' ? 'square' : 'circle';
     const opts = (max, cur) => Array.from({ length: max }, (_, i) => i + 1)
         .map(n => `<option value="${n}" ${n === cur ? 'selected' : ''}>${n}</option>`).join('');
     return `
+        <div class="form-group" style="grid-column:1/-1;"><label>مكان الظهور</label>
+            <select name="placement">
+                <option value="both" ${pl === 'both' ? 'selected' : ''}>الصفحة الرئيسية + صفحة اكتشف الأخصائيين (الاتنين)</option>
+                <option value="home" ${pl === 'home' ? 'selected' : ''}>الصفحة الرئيسية فقط</option>
+                <option value="page" ${pl === 'page' ? 'selected' : ''}>صفحة اكتشف الأخصائيين فقط</option>
+                <option value="hidden" ${pl === 'hidden' ? 'selected' : ''}>مخفي (بدون حذف)</option>
+            </select>
+        </div>
         <div class="form-group"><label>عدد الأطباء في الصف (كمبيوتر)</label>
             <select name="perRowDesktop">${opts(6, cd)}</select></div>
         <div class="form-group"><label>عدد الأطباء في الصف (موبايل)</label>
@@ -108,7 +124,7 @@ function psychLayoutFields(d) {
         <div class="form-group" style="grid-column:1/-1;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                 <input type="checkbox" name="glow" ${d.glow === false ? '' : 'checked'}>
-                إطار أزرق وأبيض مضيء متحرك حول كارت الدكتور
+                ظل أزرق مضيء حول كارت الدكتور
             </label>
         </div>`;
 }
@@ -120,12 +136,20 @@ function psychReadForm(f) {
         photo: f.photo.value.trim(),
         whatsapp: f.whatsapp.value.trim().replace(/[^0-9]/g, ''),
         order: Number(f.order.value) || 0,
-        active: !!f.active.checked,
+        placement: f.placement.value,
+        active: f.placement.value !== 'hidden',
         perRowDesktop: psychClamp(f.perRowDesktop.value, 1, 6, 4),
         perRowMobile: psychClamp(f.perRowMobile.value, 1, 3, 2),
         shape: f.shape.value === 'square' ? 'square' : 'circle',
         glow: !!f.glow.checked,
     };
+}
+
+function psychPlacementBadge(d) {
+    const pl = psychPlacementOf(d);
+    const map = { both: ['الرئيسية + الصفحة', '#2e9e5b'], home: ['الرئيسية فقط', '#1e6bff'], page: ['صفحة الأخصائيين فقط', '#b8860b'], hidden: ['مخفي', '#e05656'] };
+    const [t, c] = map[pl];
+    return `<span style="color:${c};font-size:0.8rem;">(${t})</span>`;
 }
 
 function psychRenderAdmin() {
@@ -135,7 +159,7 @@ function psychRenderAdmin() {
     const itemsHtml = psychDoctorsAdminData.list.map(d => `
         <details style="background:var(--admin-panel-2);border:1px solid var(--admin-border);border-radius:10px;margin-bottom:10px;">
             <summary style="padding:12px 16px;cursor:pointer;color:var(--admin-text);display:flex;justify-content:space-between;align-items:center;">
-                <span>${d.name || '(بدون اسم)'} ${d.active === false ? '<span style="color:#e05656;font-size:0.8rem;">(غير مفعّل)</span>' : ''}</span>
+                <span>${d.name || '(بدون اسم)'} ${psychPlacementBadge(d)}</span>
                 <button type="button" title="حذف" class="btn-outline" style="padding:4px 8px;color:#e05656;" onclick="event.preventDefault();psychDeleteDoctor('${d.id}')"><i class="fas fa-trash"></i></button>
             </summary>
             <form onsubmit="psychSaveDoctor(event, '${d.id}')" style="padding:0 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -145,12 +169,6 @@ function psychRenderAdmin() {
                 <div class="form-group"><label>رقم واتساب (بصيغة دولية بدون + مثال: 201116677208)</label><input type="text" name="whatsapp" value="${(d.whatsapp || '').replace(/"/g, '&quot;')}" required placeholder="201116677208"></div>
                 <div class="form-group"><label>ترتيب العرض</label><input type="number" name="order" value="${d.order || 0}"></div>
                 ${psychLayoutFields(d)}
-                <div class="form-group" style="grid-column:1/-1;">
-                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                        <input type="checkbox" name="active" ${d.active === false ? '' : 'checked'}>
-                        ظاهر في صفحة "جلستك النفسية"
-                    </label>
-                </div>
                 <div class="form-group" style="grid-column:1/-1;"><button type="submit" class="form-submit">حفظ بيانات الطبيب</button></div>
             </form>
         </details>`).join('');
@@ -165,12 +183,6 @@ function psychRenderAdmin() {
                 <div class="form-group"><label>رقم واتساب (بصيغة دولية بدون + مثال: 201116677208)</label><input type="text" name="whatsapp" required placeholder="201116677208"></div>
                 <div class="form-group"><label>ترتيب العرض</label><input type="number" name="order" value="${psychDoctorsAdminData.list.length + 1}"></div>
                 ${psychLayoutFields({})}
-                <div class="form-group" style="align-self:end;">
-                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-                        <input type="checkbox" name="active" checked>
-                        ظاهر في صفحة "جلستك النفسية"
-                    </label>
-                </div>
                 <div class="form-group" style="grid-column:1/-1;"><button type="submit" class="form-submit" style="width:auto;padding:10px 24px;">إضافة الطبيب</button></div>
             </form>
         </div>
