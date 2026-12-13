@@ -241,6 +241,14 @@ function applyBrandingImages() {
         }
         appleIcon.href = appIconUrl;
     }
+
+    // زر "اكتشف جميع الأخصائيين" في الصفحة الرئيسية (النص والرابط من لوحة التحكم)
+    var discoverBtn = document.getElementById('discoverDoctorsBtn');
+    if (discoverBtn) {
+        var dText = discoverBtn.querySelector('.discover-text');
+        if (dText && settings.discoverBtnText) dText.textContent = settings.discoverBtnText;
+        if (settings.discoverBtnUrl) discoverBtn.setAttribute('href', settings.discoverBtnUrl);
+    }
 }
 
 function getSectionImage(sectionId) {

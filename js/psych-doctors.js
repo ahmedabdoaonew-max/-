@@ -39,6 +39,7 @@ function psychRenderGrid() {
     if (!grid) return;
 
     if (!psychDoctorsState.list.length) {
+        if (grid.dataset.home) { const sec = document.getElementById('homeDoctorsSection'); if (sec) sec.style.display = 'none'; return; }
         grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;color:var(--text-muted);">لا يوجد أطباء متاحون حالياً — يمكن للإدارة إضافتهم من لوحة التحكم.</p>';
         return;
     }

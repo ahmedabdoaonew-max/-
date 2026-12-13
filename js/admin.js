@@ -657,6 +657,10 @@ function loadAdminSettings() {
     if (appIcon) appIcon.value = settings.appIcon || '';
     document.getElementById('settingWhatsapp').value = settings.contactWhatsapp || '';
     document.getElementById('settingEmail').value = settings.contactEmail || '';
+    const dText = document.getElementById('settingDiscoverText');
+    const dUrl = document.getElementById('settingDiscoverUrl');
+    if (dText) dText.value = settings.discoverBtnText || '';
+    if (dUrl) dUrl.value = settings.discoverBtnUrl || '';
 }
 
 function saveAdminSettings(event) {
@@ -673,6 +677,10 @@ function saveAdminSettings(event) {
     if (appIconEl) settings.appIcon = appIconEl.value.trim();
     settings.contactWhatsapp = document.getElementById('settingWhatsapp').value.trim();
     settings.contactEmail = document.getElementById('settingEmail').value.trim();
+    const dTextEl = document.getElementById('settingDiscoverText');
+    const dUrlEl = document.getElementById('settingDiscoverUrl');
+    if (dTextEl) settings.discoverBtnText = dTextEl.value.trim();
+    if (dUrlEl) settings.discoverBtnUrl = dUrlEl.value.trim();
     saveSettings(settings);
     if (typeof applyBrandingImages === 'function') applyBrandingImages();
     showToast('تم حفظ الإعدادات — التغييرات هتظهر فوراً لكل زوار الموقع');
