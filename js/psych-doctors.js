@@ -49,12 +49,10 @@ function psychRenderGrid() {
         const cm = psychClamp(d.perRowMobile, 1, 3, 2);
         const shape = d.shape === 'square' ? 'square' : 'circle';
         return `
-        <div class="doctor-card doctor-shape-${shape} fade-in" style="--cols-d:${cd};--cols-m:${cm};">
-            <div class="doctor-frame ${d.glow === false ? 'no-glow' : ''}">
-                ${d.photo
-                    ? `<img class="doctor-photo" src="${d.photo}" alt="${(d.name || '').replace(/"/g, '&quot;')}">`
-                    : '<div class="doctor-photo-placeholder"><i class="fas fa-user-doctor"></i></div>'}
-            </div>
+        <div class="doctor-card doctor-shape-${shape} ${d.glow === false ? '' : 'doctor-glow'} fade-in" style="--cols-d:${cd};--cols-m:${cm};">
+            ${d.photo
+                ? `<img class="doctor-photo" src="${d.photo}" alt="${(d.name || '').replace(/"/g, '&quot;')}">`
+                : '<div class="doctor-photo-placeholder"><i class="fas fa-user-doctor"></i></div>'}
             <div class="doctor-name">${d.name || ''}</div>
             ${d.role ? `<div class="doctor-role">${d.role}</div>` : ''}
             <a class="doctor-whatsapp-btn" href="https://wa.me/${(d.whatsapp || '').replace(/[^0-9]/g, '')}" target="_blank" rel="noopener">
@@ -110,7 +108,7 @@ function psychLayoutFields(d) {
         <div class="form-group" style="grid-column:1/-1;">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                 <input type="checkbox" name="glow" ${d.glow === false ? '' : 'checked'}>
-                إطار أزرق وأبيض مضيء متحرك حول الصورة (يتبع الشكل دائري/مربع)
+                إطار أزرق وأبيض مضيء متحرك حول كارت الدكتور
             </label>
         </div>`;
 }
