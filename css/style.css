@@ -3632,3 +3632,91 @@ body::after {
     .doctor-card .doctor-frame,
     .doctor-card .doctor-frame::before { animation: none; }
 }
+
+/* ========== قسم الأطباء في الصفحة الرئيسية (قبل فيديو التعريف) ========== */
+.home-doctors-section {
+    padding: 40px 12px 30px;
+    text-align: center;
+}
+.home-doctors-section .psych-grid { margin: 24px auto 0; }
+
+/* ========== زر "اكتشف جميع الأخصائيين" — ذهبي مشع + شريط أزرق لامع بيلف حواليه ========== */
+@property --discover-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes discoverSpin { to { --discover-angle: 360deg; } }
+@keyframes discoverGlow {
+    0%, 100% { box-shadow: 0 0 14px rgba(255, 200, 40, .55), 0 0 30px rgba(255, 200, 40, .25); }
+    50%      { box-shadow: 0 0 24px rgba(255, 215, 80, .95), 0 0 52px rgba(255, 200, 40, .5); }
+}
+@keyframes discoverShine {
+    0%   { transform: translateX(-130%) skewX(-20deg); }
+    55%, 100% { transform: translateX(230%) skewX(-20deg); }
+}
+
+.discover-section {
+    padding: 36px 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.discover-ring {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    padding: 4px;
+    border-radius: 999px;
+    background: conic-gradient(from var(--discover-angle),
+        rgba(30, 107, 255, 0) 0deg,
+        #1e6bff 50deg,
+        #8fd0ff 90deg,
+        #ffffff 110deg,
+        #1e6bff 140deg,
+        rgba(30, 107, 255, 0) 200deg,
+        rgba(30, 107, 255, 0) 360deg);
+    animation: discoverSpin 2.8s linear infinite, discoverGlow 2.4s ease-in-out infinite;
+}
+
+.discover-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px 28px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f7d76a 0%, #e0a800 45%, #b8860b 100%);
+    color: #2a1d00;
+    font-weight: 800;
+    font-size: clamp(0.95rem, 3.8vw, 1.25rem);
+    text-align: center;
+    line-height: 1.5;
+    text-decoration: none;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.discover-btn i { font-size: 1.3em; }
+
+/* لمعة بتعدّي على الزر */
+.discover-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 35%;
+    left: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+    animation: discoverShine 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.discover-btn:hover { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+    .discover-ring, .discover-btn::after { animation: none; }
+}
