@@ -28,6 +28,12 @@ async function psychInitPublic() {
     psychRenderGrid();
 }
 
+function psychClamp(v, min, max, def) {
+    const n = parseInt(v, 10);
+    if (isNaN(n)) return def;
+    return Math.min(max, Math.max(min, n));
+}
+
 function psychRenderGrid() {
     const grid = document.getElementById('psychDoctorsGrid');
     if (!grid) return;
@@ -37,17 +43,24 @@ function psychRenderGrid() {
         return;
     }
 
-    grid.innerHTML = psychDoctorsState.list.map(d => `
-        <div class="doctor-card fade-in">
-            ${d.photo
-                ? `<img class="doctor-photo" src="${d.photo}" alt="${(d.name || '').replace(/"/g, '&quot;')}">`
-                : '<div class="doctor-photo-placeholder"><i class="fas fa-user-doctor"></i></div>'}
+    grid.innerHTML = psychDoctorsState.list.map(d => {
+        const cd = psychClamp(d.perRowDesktop, 1, 6, 4);
+        const cm = psychClamp(d.perRowMobile, 1, 3, 2);
+        const shape = d.shape === 'square' ? 'square' : 'circle';
+        return `
+        <div class="doctor-card doctor-shape-${shape} fade-in" style="--cols-d:${cd};--cols-m:${cm};">
+            <div class="doctor-frame ${d.glow === false ? 'no-glow' : ''}">
+                ${d.photo
+                    ? `<img class="doctor-photo" src="${d.photo}" alt="${(d.name || '').replace(/"/g, '&quot;')}">`
+                    : '<div class="doctor-photo-placeholder"><i class="fas fa-user-doctor"></i></div>'}
+            </div>
             <div class="doctor-name">${d.name || ''}</div>
             ${d.role ? `<div class="doctor-role">${d.role}</div>` : ''}
             <a class="doctor-whatsapp-btn" href="https://wa.me/${(d.whatsapp || '').replace(/[^0-9]/g, '')}" target="_blank" rel="noopener">
                 <i class="fab fa-whatsapp"></i> تواصل عبر واتساب
             </a>
-        </div>`).join('');
+        </div>`;
+    }).join('');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -74,6 +87,48 @@ async function renderAdminPsychDoctors() {
     psychRenderAdmin();
 }
 
+function psychLayoutFields(d) {
+    d = d || {};
+    const cd = psychClamp(d.perRowDesktop, 1, 6, 4);
+    const cm = psychClamp(d.perRowMobile, 1, 3, 2);
+    const shape = d.shape === 'square' ? 'square' : 'circle';
+    const opts = (max, cur) => Array.from({ length: max }, (_, i) => i + 1)
+        .map(n => `<option value="${n}" ${n === cur ? 'selected' : ''}>${n}</option>`).join('');
+    return `
+        <div class="form-group"><label>عدد الأطباء في الصف (كمبيوتر)</label>
+            <select name="perRowDesktop">${opts(6, cd)}</select></div>
+        <div class="form-group"><label>عدد الأطباء في الصف (موبايل)</label>
+            <select name="perRowMobile">${opts(3, cm)}</select></div>
+        <div class="form-group" style="grid-column:1/-1;"><label>شكل الصورة</label>
+            <select name="shape">
+                <option value="circle" ${shape === 'circle' ? 'selected' : ''}>دائري ⭕</option>
+                <option value="square" ${shape === 'square' ? 'selected' : ''}>مربع ⬜</option>
+            </select>
+            <small style="display:block;margin-top:6px;opacity:.7;">المقاسات بتتظبط تلقائي حسب عدد الأطباء في الصف.</small>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" name="glow" ${d.glow === false ? '' : 'checked'}>
+                إطار أزرق وأبيض مضيء متحرك حول الصورة (يتبع الشكل دائري/مربع)
+            </label>
+        </div>`;
+}
+
+function psychReadForm(f) {
+    return {
+        name: f.name.value.trim(),
+        role: f.role.value.trim(),
+        photo: f.photo.value.trim(),
+        whatsapp: f.whatsapp.value.trim().replace(/[^0-9]/g, ''),
+        order: Number(f.order.value) || 0,
+        active: !!f.active.checked,
+        perRowDesktop: psychClamp(f.perRowDesktop.value, 1, 6, 4),
+        perRowMobile: psychClamp(f.perRowMobile.value, 1, 3, 2),
+        shape: f.shape.value === 'square' ? 'square' : 'circle',
+        glow: !!f.glow.checked,
+    };
+}
+
 function psychRenderAdmin() {
     const wrap = document.getElementById('psychDoctorsAdminWrap');
     if (!wrap || !psychDoctorsAdminData) return;
@@ -90,6 +145,7 @@ function psychRenderAdmin() {
                 <div class="form-group" style="grid-column:1/-1;"><label>رابط صورة الطبيب</label><input type="text" name="photo" value="${(d.photo || '').replace(/"/g, '&quot;')}" placeholder="https://..."></div>
                 <div class="form-group"><label>رقم واتساب (بصيغة دولية بدون + مثال: 201116677208)</label><input type="text" name="whatsapp" value="${(d.whatsapp || '').replace(/"/g, '&quot;')}" required placeholder="201116677208"></div>
                 <div class="form-group"><label>ترتيب العرض</label><input type="number" name="order" value="${d.order || 0}"></div>
+                ${psychLayoutFields(d)}
                 <div class="form-group" style="grid-column:1/-1;">
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                         <input type="checkbox" name="active" ${d.active === false ? '' : 'checked'}>
@@ -109,6 +165,7 @@ function psychRenderAdmin() {
                 <div class="form-group" style="grid-column:1/-1;"><label>رابط صورة الطبيب</label><input type="text" name="photo" placeholder="https://..."></div>
                 <div class="form-group"><label>رقم واتساب (بصيغة دولية بدون + مثال: 201116677208)</label><input type="text" name="whatsapp" required placeholder="201116677208"></div>
                 <div class="form-group"><label>ترتيب العرض</label><input type="number" name="order" value="${psychDoctorsAdminData.list.length + 1}"></div>
+                ${psychLayoutFields({})}
                 <div class="form-group" style="align-self:end;">
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                         <input type="checkbox" name="active" checked>
@@ -126,14 +183,7 @@ function psychRenderAdmin() {
 async function psychAddDoctor(event) {
     event.preventDefault();
     const f = event.target;
-    const data = {
-        name: f.name.value.trim(),
-        role: f.role.value.trim(),
-        photo: f.photo.value.trim(),
-        whatsapp: f.whatsapp.value.trim().replace(/[^0-9]/g, ''),
-        order: Number(f.order.value) || 0,
-        active: !!f.active.checked,
-    };
+    const data = psychReadForm(f);
     await db.collection('psychDoctors').add(data);
     showToast('تم إضافة الطبيب');
     renderAdminPsychDoctors();
@@ -142,14 +192,7 @@ async function psychAddDoctor(event) {
 async function psychSaveDoctor(event, docId) {
     event.preventDefault();
     const f = event.target;
-    const patch = {
-        name: f.name.value.trim(),
-        role: f.role.value.trim(),
-        photo: f.photo.value.trim(),
-        whatsapp: f.whatsapp.value.trim().replace(/[^0-9]/g, ''),
-        order: Number(f.order.value) || 0,
-        active: !!f.active.checked,
-    };
+    const patch = psychReadForm(f);
     await db.collection('psychDoctors').doc(docId).set(patch, { merge: true });
     showToast('تم حفظ بيانات الطبيب');
     renderAdminPsychDoctors();
