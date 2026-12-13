@@ -3554,83 +3554,62 @@ body::after {
     .doctor-card .doctor-photo-placeholder { width: 70%; }
 }
 
-/* ========== إطار مضيء متحرك (أزرق/أبيض) حول صورة الدكتور — يتبع الشكل ========== */
+/* ========== إطار مضيء متحرك (أزرق/أبيض) حول كارت الدكتور كله ========== */
 @property --frame-angle {
     syntax: '<angle>';
     inherits: false;
     initial-value: 0deg;
 }
 
-@keyframes doctorFrameSpin {
-    to { --frame-angle: 360deg; }
+@keyframes doctorFrameSpin { to { --frame-angle: 360deg; } }
+@keyframes doctorCardGlow {
+    0%, 100% { box-shadow: 0 6px 18px rgba(20, 60, 140, .12), 0 0 10px rgba(30, 107, 255, .25); }
+    50%      { box-shadow: 0 8px 24px rgba(20, 60, 140, .18), 0 0 26px rgba(60, 140, 255, .55); }
 }
 
-@keyframes doctorFramePulse {
-    0%, 100% { opacity: .55; }
-    50%      { opacity: .95; }
-}
-
-.doctor-card .doctor-frame {
-    --fr: 50%;
-    --thick: clamp(3px, 2.2cqw, 6px);
+.doctor-card.doctor-glow {
     position: relative;
-    width: 70cqw;
-    max-width: 240px;
-    aspect-ratio: 1 / 1;
-    padding: var(--thick);
-    box-sizing: border-box;
-    border-radius: var(--fr);
-    background: conic-gradient(from var(--frame-angle),
-        #1e6bff, #ffffff, #4aa3ff, #ffffff, #0b3d91, #ffffff, #1e6bff);
-    animation: doctorFrameSpin 3.5s linear infinite;
-    isolation: isolate;
+    border-color: transparent;
+    animation: glassFadeIn .55s ease both, doctorCardGlow 2.6s ease-in-out infinite;
 }
 
-.doctor-card.doctor-shape-square .doctor-frame { --fr: 18px; }
+.doctor-card.doctor-glow:hover { animation-play-state: paused; }
 
-/* الوهج الخارجي */
-.doctor-card .doctor-frame::before {
+.doctor-card.doctor-glow::before {
     content: '';
     position: absolute;
-    inset: -4px;
+    inset: -1.5px;
+    padding: 3px;
     border-radius: inherit;
-    background: inherit;
-    filter: blur(10px);
-    z-index: -1;
-    animation: doctorFramePulse 2.2s ease-in-out infinite;
+    pointer-events: none;
+    /* خط شعاع لامع بيلف + مسار أزرق خافت ثابت */
+    background:
+        conic-gradient(from var(--frame-angle),
+            rgba(30, 107, 255, 0) 0deg,
+            #1e6bff 40deg,
+            #9fd4ff 75deg,
+            #ffffff 95deg,
+            #9fd4ff 115deg,
+            #1e6bff 150deg,
+            rgba(30, 107, 255, 0) 210deg,
+            rgba(30, 107, 255, 0) 360deg),
+        linear-gradient(rgba(30, 107, 255, .28), rgba(30, 107, 255, .28));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: doctorFrameSpin 3.2s linear infinite;
 }
 
-.doctor-card .doctor-frame .doctor-photo,
-.doctor-card .doctor-frame .doctor-photo-placeholder {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    aspect-ratio: 1 / 1;
+/* صورة الدكتور: حلقة بيضاء نظيفة بدل الإطار القديم */
+.doctor-card.doctor-glow .doctor-photo,
+.doctor-card.doctor-glow .doctor-photo-placeholder {
     border: 3px solid #fff;
-    box-sizing: border-box;
-    border-radius: calc(var(--fr) - 2px);
-    display: block;
+    box-shadow: 0 0 0 2px rgba(30, 107, 255, .35), 0 6px 16px rgba(0, 0, 0, .15);
 }
-
-.doctor-card .doctor-frame .doctor-photo-placeholder {
-    display: flex;
-}
-
-.doctor-card.doctor-shape-circle .doctor-frame .doctor-photo,
-.doctor-card.doctor-shape-circle .doctor-frame .doctor-photo-placeholder { border-radius: 50%; }
-.doctor-card.doctor-shape-square .doctor-frame .doctor-photo,
-.doctor-card.doctor-shape-square .doctor-frame .doctor-photo-placeholder { border-radius: 14px; }
-
-/* بدون إطار مضيء */
-.doctor-card .doctor-frame.no-glow {
-    background: var(--gold, #c9a227);
-    animation: none;
-}
-.doctor-card .doctor-frame.no-glow::before { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-    .doctor-card .doctor-frame,
-    .doctor-card .doctor-frame::before { animation: none; }
+    .doctor-card.doctor-glow,
+    .doctor-card.doctor-glow::before { animation: none; }
 }
 
 /* ========== قسم الأطباء في الصفحة الرئيسية (قبل فيديو التعريف) ========== */
