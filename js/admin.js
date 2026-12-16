@@ -526,18 +526,41 @@ function renderAdminCertificates() {
     if (!tbody) return;
 
     const certs = getCertificates();
-    tbody.innerHTML = Object.values(certs).map(c => `
+    tbody.innerHTML = Object.values(certs).map(c => {
+        const list = getCertList(c);
+        const courses = list.map(x => x.courseName).filter(Boolean).join(' + ');
+        const dates = list.map(x => x.date).filter(Boolean).join(' / ');
+        return `
         <tr>
             <td>${c.id}</td>
             <td>${c.name}</td>
-            <td>${c.courseName}</td>
-            <td>${c.date}</td>
+            <td>${courses}</td>
+            <td>${dates}</td>
             <td>
                 <button class="btn-sm btn-edit" onclick="editCert('${c.id}')">تعديل</button>
                 <button class="btn-sm btn-delete" onclick="deleteCert('${c.id}')">حذف</button>
             </td>
-        </tr>
-    `).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد شهادات</td></tr>';
+        </tr>`;
+    }).join('') || '<tr><td colspan="5" style="text-align:center;">لا توجد شهادات</td></tr>';
+}
+
+function __fillCertForm(c1, c2) {
+    var set = function(fid, v) { var el = document.getElementById(fid); if (el) el.value = v || ''; };
+    c1 = c1 || {}; c2 = c2 || {};
+    set('certCourse', c1.courseName || c1.grantName);
+    set('certYear', c1.graduationYear);
+    set('certGrade', c1.grade);
+    set('certDoctor', c1.doctorName || 'الأكاديمية الدولية');
+    set('certDate', c1.date);
+    set('certDuration', c1.duration);
+    set('certImage', c1.certificateImageUrl);
+    set('certCourse2', c2.courseName || c2.grantName);
+    set('certYear2', c2.graduationYear);
+    set('certGrade2', c2.grade);
+    set('certDoctor2', c2.doctorName || 'الأكاديمية الدولية');
+    set('certDate2', c2.date);
+    set('certDuration2', c2.duration);
+    set('certImage2', c2.certificateImageUrl);
 }
 
 function openAddCertModal() {
@@ -546,15 +569,12 @@ function openAddCertModal() {
     document.getElementById('certSecretId').readOnly = false;
     set('certName', '');
     set('certPhoto', '');
-    set('certImage', '');
-    set('certCourse', '');
-    set('certYear', new Date().getFullYear().toString());
-    set('certGrade', '');
-    set('certDoctor', 'الأكاديمية الدولية');
-    set('certDate', new Date().toISOString().split('T')[0]);
-    set('certDuration', '');
     set('certEmail', '');
     set('certPhone', '');
+    __fillCertForm({
+        graduationYear: new Date().getFullYear().toString(),
+        date: new Date().toISOString().split('T')[0]
+    }, {});
     document.getElementById('certFormModal').querySelector('.modal-header h3').textContent = 'إصدار شهادة جديدة';
     document.getElementById('certFormModal').classList.add('active');
 }
@@ -568,36 +588,25 @@ function editCert(id) {
     document.getElementById('certSecretId').readOnly = true;
     set('certName', c.name);
     set('certPhoto', c.photoUrl);
-    set('certImage', c.certificateImageUrl);
-    set('certCourse', c.courseName);
-    set('certYear', c.graduationYear);
-    set('certGrade', c.grade);
-    set('certDoctor', c.doctorName || 'الأكاديمية الدولية');
-    set('certDate', c.date);
-    set('certDuration', c.duration);
     set('certEmail', c.email);
     set('certPhone', c.phone);
+    const list = getCertList(c);
+    __fillCertForm(list[0], list[1]);
     document.getElementById('certFormModal').querySelector('.modal-header h3').textContent = 'تعديل الشهادة';
     document.getElementById('certFormModal').classList.add('active');
 }
 
 function saveCertificate(event) {
     event.preventDefault();
-    var name = document.getElementById('certName').value.trim();
-    var course = document.getElementById('certCourse').value.trim();
-    var date = document.getElementById('certDate').value;
-    var secretId = (document.getElementById('certSecretId').value || '').trim().toUpperCase();
+    var val = function(fid) { return ((document.getElementById(fid) || {}).value || '').trim(); };
+    var name = val('certName');
+    var secretId = val('certSecretId').toUpperCase();
     var isEdit = document.getElementById('certSecretId').readOnly;
-    var photo = (document.getElementById('certPhoto') || {}).value || '';
-    var certImage = (document.getElementById('certImage') || {}).value || '';
-    var year = (document.getElementById('certYear') || {}).value || '';
-    var grade = (document.getElementById('certGrade') || {}).value || '';
-    var doctor = (document.getElementById('certDoctor') || {}).value || 'الأكاديمية الدولية';
+    var photo = val('certPhoto');
+    var email = val('certEmail');
+    var phone = val('certPhone');
 
-    var duration = (document.getElementById('certDuration') || {}).value || '';
-    var email = (document.getElementById('certEmail') || {}).value || '';
-    var phone = (document.getElementById('certPhone') || {}).value || '';
-
+    var course = val('certCourse');
     if (!name || !course) {
         showToast('املأ الحقول الأساسية', 'error');
         return;
@@ -609,23 +618,55 @@ function saveCertificate(event) {
         showToast('هذا الكود مستخدم مسبقاً', 'error');
         return;
     }
+
+    var first = {
+        courseName: course,
+        grantName: course,
+        graduationYear: val('certYear'),
+        grade: val('certGrade'),
+        doctorName: val('certDoctor') || 'الأكاديمية الدولية',
+        date: val('certDate'),
+        duration: val('certDuration'),
+        certificateNumber: id,
+        certificateImageUrl: val('certImage')
+    };
+    var list = [first];
+
+    var course2 = val('certCourse2');
+    if (course2) {
+        list.push({
+            courseName: course2,
+            grantName: course2,
+            graduationYear: val('certYear2'),
+            grade: val('certGrade2'),
+            doctorName: val('certDoctor2') || 'الأكاديمية الدولية',
+            date: val('certDate2'),
+            duration: val('certDuration2'),
+            certificateNumber: id + '-2',
+            certificateImageUrl: val('certImage2')
+        });
+    }
+
     certs[id] = {
         id: id,
         secretId: id,
         code: id,
         name: name,
-        courseName: course,
-        grantName: course,
-        graduationYear: year,
-        grade: grade,
-        doctorName: doctor,
-        photoUrl: photo.trim(),
-        certificateImageUrl: certImage.trim(),
+        photoUrl: photo,
+        email: email,
+        phone: phone,
+        // الحقول القديمة = الشهادة الأولى (للتوافق مع أي كود قديم)
+        courseName: first.courseName,
+        grantName: first.grantName,
+        graduationYear: first.graduationYear,
+        grade: first.grade,
+        doctorName: first.doctorName,
+        date: first.date,
+        duration: first.duration,
         certificateNumber: id,
-        duration: duration.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        date: date
+        certificateImageUrl: first.certificateImageUrl,
+        // كل شهادات الشخص (الأولى + الثانية)
+        certs: list
     };
     saveCertificates(certs);
 

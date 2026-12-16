@@ -125,55 +125,113 @@ function verifyCertificate(event) {
     }
 }
 
-function buildSecretCertPage(cert) {
-    var name = cert.name || '';
-    var course = cert.courseName || '';
-    var grant = cert.grantName || course;
-    var year = cert.graduationYear || (cert.date || '').slice(0, 4) || '';
-    var grade = cert.grade || '—';
-    var doctor = cert.doctorName || 'الأكاديمية الدولية';
-    var secretId = cert.secretId || cert.id || cert.code || '';
-    var photo = cert.photoUrl || '';
-    var certImg = cert.certificateImageUrl || '';
-    var date = cert.date || '';
-    var duration = cert.duration || '';
-    var certNumber = cert.certificateNumber || secretId;
-    var email = cert.email || '';
-    var phone = cert.phone || '';
+// تهريب النصوص قبل وضعها في HTML (حماية من حقن أكواد في بيانات الشهادات)
+function __escCert(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-    var photoHtml = photo
-        ? '<img src="' + photo + '" alt="المتدرب" class="cert-trainee-photo" onerror="this.style.display=\'none\'">'
-        : '<div class="cert-trainee-photo" style="display:flex;align-items:center;justify-content:center;background:#e8f5e9;color:#2E7D32;font-size:40px;"><i class="fas fa-user"></i></div>';
+// قائمة شهادات الشخص الواحد (بنفس الكود):
+// - الشكل الجديد: cert.certs = [ {شهادة 1}, {شهادة 2} ]
+// - الشكل القديم (بدون certs): تُعامل بياناته كشهادة واحدة، فكل الطلاب الحاليين يفضلوا شغالين
+function getCertList(cert) {
+    var list = [];
+    if (Array.isArray(cert.certs)) {
+        list = cert.certs.filter(function (c) { return c && (c.courseName || c.grantName); });
+    }
+    if (!list.length) {
+        list = [{
+            courseName: cert.courseName,
+            grantName: cert.grantName,
+            graduationYear: cert.graduationYear,
+            grade: cert.grade,
+            doctorName: cert.doctorName,
+            date: cert.date,
+            duration: cert.duration,
+            certificateNumber: cert.certificateNumber,
+            certificateImageUrl: cert.certificateImageUrl
+        }];
+    }
+    return list;
+}
+
+var __CERT_ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة'];
+
+function buildSingleCertBlock(cert, c, index, total) {
+    var secretId = cert.secretId || cert.id || cert.code || '';
+    var course = c.courseName || '';
+    var grant = c.grantName || course;
+    var year = c.graduationYear || (c.date || '').slice(0, 4) || '';
+    var grade = c.grade || '—';
+    var doctor = c.doctorName || 'الأكاديمية الدولية';
+    var date = c.date || '';
+    var duration = c.duration || '';
+    var certNumber = c.certificateNumber || secretId;
+    var certImg = c.certificateImageUrl || '';
+
+    var title = total > 1
+        ? '<div class="cert-item-title"><i class="fas fa-award"></i> الشهادة ' + (__CERT_ORDINALS[index] || (index + 1)) + '</div>'
+        : '';
 
     var imgHtml = certImg
-        ? '<div class="cert-image-wrap"><img id="certDownloadImg" src="' + certImg + '" alt="الشهادة"></div>'
-        : '<div class="elegant-cert-inner" style="margin:16px 0;"><h3 style="color:#1B5E20;">' + course + '</h3><p>' + name + '</p></div>';
+        ? '<div class="cert-image-wrap"><img src="' + __escCert(certImg) + '" alt="الشهادة"></div>'
+        : '<div class="elegant-cert-inner" style="margin:16px 0;"><h3 style="color:#1B5E20;">' + __escCert(course) + '</h3><p>' + __escCert(cert.name || '') + '</p></div>';
 
-    var extraRows = '';
-    if (duration) extraRows += '<div class="row"><span class="label"><i class="fas fa-clock"></i> مدة البرنامج</span><span class="value">' + duration + '</span></div>';
-    if (email) extraRows += '<div class="row"><span class="label"><i class="fas fa-envelope"></i> البريد الإلكتروني</span><span class="value">' + email + '</span></div>';
-    if (phone) extraRows += '<div class="row"><span class="label"><i class="fas fa-phone"></i> رقم الهاتف</span><span class="value">' + phone + '</span></div>';
+    var rows =
+        '<div class="row"><span class="label"><i class="fas fa-book"></i> اسم المنحة / الدورة</span><span class="value">' + __escCert(grant) + '</span></div>' +
+        '<div class="row"><span class="label"><i class="fas fa-star"></i> الدرجة</span><span class="value">' + __escCert(grade) + '</span></div>' +
+        '<div class="row"><span class="label"><i class="fas fa-graduation-cap"></i> سنة التخرج</span><span class="value">' + __escCert(year || '—') + '</span></div>' +
+        '<div class="row"><span class="label"><i class="fas fa-user-doctor"></i> إشراف</span><span class="value">' + __escCert(doctor) + '</span></div>' +
+        '<div class="row"><span class="label"><i class="fas fa-calendar"></i> تاريخ الإصدار</span><span class="value">' + __escCert(date || '—') + '</span></div>';
+    if (duration) rows += '<div class="row"><span class="label"><i class="fas fa-clock"></i> مدة البرنامج</span><span class="value">' + __escCert(duration) + '</span></div>';
+
+    var downloadName = 'certificate-' + secretId + (total > 1 ? '-' + (index + 1) : '') + '.jpg';
+
+    return (
+        '<div class="cert-item">' +
+        title +
+        '<div class="cert-badge-row">' +
+        '<span class="cert-chip">🏆 ' + __escCert(grade) + '</span>' +
+        '<span class="cert-chip green"><i class="fas fa-graduation-cap"></i> ' + __escCert(year) + '</span>' +
+        '<span class="cert-chip blue"><i class="fas fa-hashtag"></i> ' + __escCert(certNumber) + '</span>' +
+        '</div>' +
+        imgHtml +
+        '<div class="cert-details-box">' + rows + '</div>' +
+        (certImg
+            ? '<div style="text-align:center;margin-bottom:8px;"><a class="btn-primary btn-download-cert" href="' + __escCert(certImg) + '" download="' + __escCert(downloadName) + '" target="_blank" rel="noopener" style="padding:12px 24px;border-radius:30px;display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-download"></i> تحميل الشهادة' + (total > 1 ? ' ' + (__CERT_ORDINALS[index] || (index + 1)) : '') + '</a></div>'
+            : '') +
+        '</div>'
+    );
+}
+
+function buildSecretCertPage(cert) {
+    var name = cert.name || '';
+    var secretId = cert.secretId || cert.id || cert.code || '';
+    var photo = cert.photoUrl || '';
+    var email = cert.email || '';
+    var phone = cert.phone || '';
+    var list = getCertList(cert);
+
+    var photoHtml = photo
+        ? '<img src="' + __escCert(photo) + '" alt="المتدرب" class="cert-trainee-photo" onerror="this.style.display=\'none\'">'
+        : '<div class="cert-trainee-photo" style="display:flex;align-items:center;justify-content:center;background:#e8f5e9;color:#2E7D32;font-size:40px;"><i class="fas fa-user"></i></div>';
+
+    var contactRows = '';
+    if (email) contactRows += '<div class="row"><span class="label"><i class="fas fa-envelope"></i> البريد الإلكتروني</span><span class="value">' + __escCert(email) + '</span></div>';
+    if (phone) contactRows += '<div class="row"><span class="label"><i class="fas fa-phone"></i> رقم الهاتف</span><span class="value">' + __escCert(phone) + '</span></div>';
+
+    var blocks = list.map(function (c, i) { return buildSingleCertBlock(cert, c, i, list.length); }).join('');
 
     return (
         '<div class="cert-result-page fade-in">' +
         photoHtml +
-        '<h2 style="text-align:center;color:var(--primary-dark);margin:0 0 4px;">' + name + '</h2>' +
-        '<div class="cert-badge-row">' +
-        '<span class="cert-chip">🏆 ' + grade + '</span>' +
-        '<span class="cert-chip green"><i class="fas fa-graduation-cap"></i> ' + year + '</span>' +
-        '<span class="cert-chip blue"><i class="fas fa-hashtag"></i> ' + certNumber + '</span>' +
-        '</div>' +
-        '<p style="text-align:center;color:#888;font-size:0.85rem;margin-bottom:16px;"><i class="fas fa-lock"></i> ID سري: ' + secretId + '</p>' +
-        imgHtml +
-        '<div class="cert-details-box">' +
-        '<div class="row"><span class="label"><i class="fas fa-book"></i> اسم المنحة / الدورة</span><span class="value">' + grant + '</span></div>' +
-        '<div class="row"><span class="label"><i class="fas fa-star"></i> الدرجة</span><span class="value">' + grade + '</span></div>' +
-        '<div class="row"><span class="label"><i class="fas fa-user-doctor"></i> إشراف</span><span class="value">' + doctor + '</span></div>' +
-        '<div class="row"><span class="label"><i class="fas fa-calendar"></i> تاريخ الإصدار</span><span class="value">' + date + '</span></div>' +
-        extraRows +
-        '</div>' +
+        '<h2 style="text-align:center;color:var(--primary-dark);margin:0 0 4px;">' + __escCert(name) + '</h2>' +
+        '<p style="text-align:center;color:#888;font-size:0.85rem;margin-bottom:16px;"><i class="fas fa-lock"></i> ID سري: ' + __escCert(secretId) +
+        (list.length > 1 ? ' &nbsp;•&nbsp; <i class="fas fa-award"></i> ' + list.length + ' شهادات' : '') + '</p>' +
+        blocks +
+        (contactRows ? '<div class="cert-details-box">' + contactRows + '</div>' : '') +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">' +
-        (certImg ? '<a class="btn-primary" id="btnDownloadCert" href="' + certImg + '" download="certificate-' + secretId + '.jpg" target="_blank" style="padding:12px 24px;border-radius:30px;display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-download"></i> تحميل الشهادة</a>' : '') +
         '<button type="button" class="btn-outline" onclick="window.print()" style="padding:12px 24px;border-radius:30px;cursor:pointer;"><i class="fas fa-print"></i> طباعة</button>' +
         '</div></div>'
     );
