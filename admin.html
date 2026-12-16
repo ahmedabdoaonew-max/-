@@ -642,13 +642,14 @@
 
     <!-- مودال إصدار شهادة -->
     <div class="modal-overlay" id="certFormModal">
-        <div class="modal" style="max-width:450px;">
+        <div class="modal" style="max-width:520px;">
             <div class="modal-header">
                 <h3>إصدار شهادة جديدة</h3>
                 <button class="modal-close" onclick="document.getElementById('certFormModal').classList.remove('active')">&times;</button>
             </div>
             <div class="modal-body">
                 <form onsubmit="saveCertificate(event)">
+                    <div class="cert-form-section">بيانات المتدرب</div>
                     <div class="form-group">
                         <label>الكود السري (ID) — اتركه فارغاً للتوليد</label>
                         <input type="text" id="certSecretId" placeholder="CERT-XXXX" style="text-transform:uppercase;">
@@ -662,9 +663,15 @@
                         <input type="text" id="certPhoto" placeholder="https://... أو images/trainee.jpg">
                     </div>
                     <div class="form-group">
-                        <label>رابط صورة الشهادة</label>
-                        <input type="text" id="certImage" placeholder="https://... صورة الشهادة للتحميل">
+                        <label>البريد الإلكتروني (اختياري)</label>
+                        <input type="email" id="certEmail">
                     </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف (اختياري)</label>
+                        <input type="text" id="certPhone">
+                    </div>
+
+                    <div class="cert-form-section">الشهادة الأولى</div>
                     <div class="form-group">
                         <label>اسم المنحة / الدورة</label>
                         <input type="text" id="certCourse" required>
@@ -683,21 +690,48 @@
                     </div>
                     <div class="form-group">
                         <label>تاريخ الإصدار</label>
-                        <input type="date" id="certDate" required>
+                        <input type="date" id="certDate">
                     </div>
                     <div class="form-group">
                         <label>مدة البرنامج</label>
                         <input type="text" id="certDuration" placeholder="مثال: 6 أسابيع">
                     </div>
                     <div class="form-group">
-                        <label>البريد الإلكتروني (اختياري)</label>
-                        <input type="email" id="certEmail">
+                        <label>رابط صورة الشهادة</label>
+                        <input type="text" id="certImage" placeholder="https://... صورة الشهادة للتحميل">
+                    </div>
+
+                    <div class="cert-form-section">الشهادة الثانية (اختيارية — اتركها فارغة لو مفيش)</div>
+                    <div class="form-group">
+                        <label>اسم المنحة / الدورة</label>
+                        <input type="text" id="certCourse2">
                     </div>
                     <div class="form-group">
-                        <label>رقم الهاتف (اختياري)</label>
-                        <input type="text" id="certPhone">
+                        <label>سنة التخرج</label>
+                        <input type="text" id="certYear2" placeholder="2026">
                     </div>
-                    <button type="submit" class="form-submit">إصدار الشهادة</button>
+                    <div class="form-group">
+                        <label>الدرجة</label>
+                        <input type="text" id="certGrade2" placeholder="امتياز / جيد جداً...">
+                    </div>
+                    <div class="form-group">
+                        <label>الجهة المانحة / المشرف</label>
+                        <input type="text" id="certDoctor2" value="الأكاديمية الدولية">
+                    </div>
+                    <div class="form-group">
+                        <label>تاريخ الإصدار</label>
+                        <input type="date" id="certDate2">
+                    </div>
+                    <div class="form-group">
+                        <label>مدة البرنامج</label>
+                        <input type="text" id="certDuration2" placeholder="مثال: 6 أسابيع">
+                    </div>
+                    <div class="form-group">
+                        <label>رابط صورة الشهادة</label>
+                        <input type="text" id="certImage2" placeholder="https://... صورة الشهادة للتحميل">
+                    </div>
+
+                    <button type="submit" class="form-submit">حفظ الشهادة</button>
                 </form>
             </div>
         </div>
@@ -711,12 +745,12 @@
     <script src="js/app.js?v=8"></script>
     <script src="js/auth.js?v=6"></script>
     <script src="js/certificates-seed.js"></script>
-    <script src="js/certificates.js?v=6"></script>
+    <script src="js/certificates.js?v=7"></script>
     <script src="js/lecture-groups.js?v=1"></script>
     <script src="js/books.js?v=1"></script>
     <script src="js/psych-doctors.js?v=5"></script>
     <script src="js/cloudinary-config.js"></script>
     <script src="js/cloudinary.js?v=1"></script>
-    <script src="js/admin.js?v=8"></script>
+    <script src="js/admin.js?v=9"></script>
 </body>
 </html>
