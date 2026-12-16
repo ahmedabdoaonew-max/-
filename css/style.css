@@ -2846,6 +2846,36 @@ button, input, select, textarea {
 .cert-chip.blue { background: linear-gradient(135deg, #3E7CB1, #2c5c88); color: white; }
 .cert-chip.pink { background: linear-gradient(135deg, #C97B94, #a85c74); color: white; }
 
+/* أكثر من شهادة لنفس الشخص (نفس الكود) */
+.cert-item + .cert-item {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 2px dashed #E0C566;
+}
+.cert-item-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+}
+.cert-item-title i { color: var(--gold); }
+.cert-form-section {
+    margin: 18px 0 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--beige-soft, #f6f1e4);
+    color: var(--primary-dark);
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+@media print {
+    .cert-item { page-break-inside: avoid; }
+}
+
 /* ============================================================
    طبقة التطوير الزجاجي السحري (Glassmorphism / Magical Glass UI)
    إضافية بالكامل فوق الهوية الحالية — لا تحذف أو تغيّر أي تصميم قديم،
